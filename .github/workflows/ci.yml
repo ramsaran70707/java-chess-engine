@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - run: ./build.sh
+      - run: java -cp build chess.EngineTest --deep
+      - name: UCI smoke test
+        run: printf 'uci\nposition startpos moves e2e4\ngo depth 6\nquit\n' | java -cp build chess.Uci | tee out.txt && grep -q bestmove out.txt
